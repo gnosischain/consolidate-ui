@@ -67,7 +67,6 @@ without secrets).
 | `pnpm dev`                          | Start the dev server                       |
 | `pnpm build` / `pnpm start`         | Production build / serve                   |
 | `pnpm typecheck`                    | `tsc --noEmit`                             |
-| `pnpm test`                         | Unit tests (Node's built-in runner)        |
 | `pnpm lint` / `pnpm lint:fix`       | ESLint (Next flat config)                  |
 | `pnpm format` / `pnpm format:check` | Prettier write / check                     |
 | `pnpm clean`                        | Remove `.next`, `node_modules`, build info |

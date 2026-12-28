@@ -10,7 +10,6 @@
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"typecheck": "tsc --noEmit",
-		"test": "node --test \"src/**/*.test.ts\"",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"clean": "rimraf .next node_modules **/*.tsbuildinfo",
