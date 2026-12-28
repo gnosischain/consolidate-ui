@@ -6,6 +6,7 @@ import useDeposit from '../hooks/useDeposit';
 import { ValidatorInfo } from '../types/validators';
 import { useModal } from '../context/ModalContext';
 import { TransactionButton } from './TransactionButton';
+import { ConfirmValidators } from './ConfirmValidators';
 
 export default function PartialDeposit({ validator }: { validator: ValidatorInfo }) {
 	const { balance, network, account } = useWallet();
@@ -18,6 +19,7 @@ export default function PartialDeposit({ validator }: { validator: ValidatorInfo
 		account.address,
 	);
 	const [amount, setAmount] = useState(0n);
+	const [confirmed, setConfirmed] = useState<Set<number>>(new Set());
 
 	const calls = useMemo(
 		() => buildPartialDepositCalls([amount], [validator]),
@@ -64,10 +66,19 @@ export default function PartialDeposit({ validator }: { validator: ValidatorInfo
 				/>
 			</fieldset>
 
+			<ConfirmValidators
+				title="Confirm the validator receiving your deposit"
+				validators={[validator]}
+				confirmed={confirmed}
+				onChange={setConfirmed}
+			>
+				Only deposit into validators you run. If you don't recognize this one, close this window.
+			</ConfirmValidators>
+
 			<div className="mt-8 flex w-full justify-end">
 				<TransactionButton
 					calls={calls}
-					disabled={amount === 0n}
+					disabled={amount === 0n || !confirmed.has(validator.index)}
 					onSuccess={() => {
 						onDepositSuccess();
 						closeModal();

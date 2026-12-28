@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Consolidation } from '../types/validators';
 import { formatEther } from 'viem';
 import { useConsolidateValidatorsBatch } from '../hooks/useConsolidate';
 import { useModal } from '../context/ModalContext';
 import { TransactionButton } from './TransactionButton';
+import { ConfirmValidators } from './ConfirmValidators';
+import { getMergeTargets } from '../utils/consolidation';
 
 interface ConsolidationSummaryProps {
 	consolidations: Consolidation[];
@@ -17,6 +19,9 @@ export function ConsolidationSummary({ consolidations }: ConsolidationSummaryPro
 		() => buildConsolidateCalls(consolidations),
 		[consolidations, buildConsolidateCalls],
 	);
+
+	const mergeTargets = useMemo(() => getMergeTargets(consolidations), [consolidations]);
+	const [confirmed, setConfirmed] = useState<Set<number>>(new Set());
 
 	return (
 		<>
@@ -61,7 +66,24 @@ export function ConsolidationSummary({ consolidations }: ConsolidationSummaryPro
 				</table>
 			</div>
 
-			<TransactionButton calls={calls} onSuccess={closeModal} className="btn btn-primary mt-6">
+			{mergeTargets.length > 0 && (
+				<ConfirmValidators
+					title="Confirm the validators receiving your stake"
+					validators={mergeTargets}
+					confirmed={confirmed}
+					onChange={setConfirmed}
+				>
+					Only merge into validators you run: a merge cannot be undone. If you don't recognize one,
+					close this window and deselect it.
+				</ConfirmValidators>
+			)}
+
+			<TransactionButton
+				calls={calls}
+				onSuccess={closeModal}
+				disabled={!mergeTargets.every(({ index }) => confirmed.has(index))}
+				className="btn btn-primary mt-6"
+			>
 				Consolidate
 			</TransactionButton>
 		</>
